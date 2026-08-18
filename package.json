@@ -52,11 +52,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/<your-account>/dsh-bundle-dedup-guard.git"
+    "url": "git+https://github.com/Lstalu/dsh-bundle-dedup-guard.git"
   },
-  "homepage": "https://github.com/<your-account>/dsh-bundle-dedup-guard#readme",
+  "homepage": "https://github.com/Lstalu/dsh-bundle-dedup-guard#readme",
   "bugs": {
-    "url": "https://github.com/<your-account>/dsh-bundle-dedup-guard/issues"
+    "url": "https://github.com/Lstalu/dsh-bundle-dedup-guard/issues"
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org/"
