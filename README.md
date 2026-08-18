@@ -1,5 +1,10 @@
 # dsh-bundle-dedup-guard
 
+[![CI](https://github.com/Lstalu/dsh-bundle-dedup-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/Lstalu/dsh-bundle-dedup-guard/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/dsh-bundle-dedup-guard)](https://www.npmjs.com/package/dsh-bundle-dedup-guard)
+[![node](https://img.shields.io/badge/node-%3E%3D22.13-green)]()
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 **A DeepSeek Harness plugin that catches duplicate loader entry ids in profile bundle lists — on every plugin load.**
 
 If a profile's `dsh.profile.bundles` lists an **aggregate bundle** (a bundle whose patch inserts all of its sub-plugins, e.g. `@linxin666/dsh-web-ui-all`) **and its sub-plugins individually**, the loader receives the same loader-entry `id` twice. `EntryGroup.update` throws `duplicate loader entry id: <id>` before any plugin starts, and the whole profile fails to boot. This plugin exists so that never happens silently again.

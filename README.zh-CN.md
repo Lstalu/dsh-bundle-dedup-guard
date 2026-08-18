@@ -1,5 +1,10 @@
 # dsh-bundle-dedup-guard
 
+[![CI](https://github.com/Lstalu/dsh-bundle-dedup-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/Lstalu/dsh-bundle-dedup-guard/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/dsh-bundle-dedup-guard)](https://www.npmjs.com/package/dsh-bundle-dedup-guard)
+[![node](https://img.shields.io/badge/node-%3E%3D22.13-green)]()
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 **DeepSeek Harness 插件守卫：每次装载插件时检查 profile 的 bundles 列表是否存在重复 loader 条目。**
 
 当 profile 的 `dsh.profile.bundles` 同时列出**聚合包**（其 patch 一次性插入全部子插件条目，
