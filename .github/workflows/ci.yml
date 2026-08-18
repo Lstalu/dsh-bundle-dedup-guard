@@ -16,5 +16,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
-          cache: npm
+      # no cache: this package is zero-dependency (node --test, no install step)
       - run: npm test
