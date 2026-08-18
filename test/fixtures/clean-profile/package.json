@@ -1,0 +1,10 @@
+{
+  "name": "fixture-clean-profile",
+  "private": true,
+  "dependencies": {},
+  "dsh": {
+    "profile": {
+      "bundles": ["fixture-agg"]
+    }
+  }
+}

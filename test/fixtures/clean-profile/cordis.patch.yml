@@ -1,0 +1,4 @@
+# user layer fixture: applies after the bundle layers
+- insert:
+    - id: user-entry
+      name: fixture-agg

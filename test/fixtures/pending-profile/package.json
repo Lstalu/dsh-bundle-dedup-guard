@@ -1,0 +1,12 @@
+{
+  "name": "fixture-pending-profile",
+  "private": true,
+  "dependencies": {
+    "fixture-sub": "link:./node_modules/fixture-sub"
+  },
+  "dsh": {
+    "profile": {
+      "bundles": ["fixture-agg"]
+    }
+  }
+}

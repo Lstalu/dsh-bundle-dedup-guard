@@ -1,0 +1,10 @@
+{
+  "name": "fixture-dup-profile",
+  "private": true,
+  "dependencies": {},
+  "dsh": {
+    "profile": {
+      "bundles": ["fixture-agg", "fixture-sub"]
+    }
+  }
+}

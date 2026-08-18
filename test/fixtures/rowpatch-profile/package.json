@@ -1,0 +1,10 @@
+{
+  "name": "fixture-rowpatch-profile",
+  "private": true,
+  "dependencies": {},
+  "dsh": {
+    "profile": {
+      "bundles": ["fixture-row"]
+    }
+  }
+}

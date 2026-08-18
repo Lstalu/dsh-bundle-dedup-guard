@@ -1,0 +1,3 @@
+- insert:
+    - id: bundle-dedup-guard
+      name: dsh-bundle-dedup-guard
