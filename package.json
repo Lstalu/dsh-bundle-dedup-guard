@@ -14,13 +14,11 @@
     "index.mjs",
     "lib",
     "bin",
-    "test",
     "cordis.patch.yml",
     "README.md",
     "README.zh-CN.md",
     "docs",
     "CHANGELOG.md",
-    "CONTRIBUTING.md",
     "LICENSE"
   ],
   "dsh": {
