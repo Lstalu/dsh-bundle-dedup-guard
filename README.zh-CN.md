@@ -53,6 +53,25 @@ loader 的故障链路是：`cordis-plugin-include` 的 `applyEntryPatches` **�
 报告落盘 `$DSH_HOME/dsh-bundle-dedup-guard/reports/<profile>-<时间戳>.json` 与
 `<profile>.latest.json`。
 
+### 站点级体检（v0.2.0 新增）
+
+除上述 profile 清单检查外，每次检查还做一次整机站点体检（`lib/site-health.mjs`，
+零依赖纯只读），把 2026-08-21 事故的红线变成自动检查：
+
+| 检查 | 命中形态 | 对应事故 |
+| --- | --- | --- |
+| 已知冲突对 | `bundles` 同时列出 `@linxin666/dsh-web-ui-all` **和** `dsh-better-sidebar`——两个入口执行同一份 `lib/index.js`，都注册 `/sidebar/api` 路由（apply 阶段 `duplicate prefix route` 崩溃） | 2026-08-21 |
+| vendor 完整性 | vendor 的 `@deepseek-ai/*` 包 vs `resources/vendor/dsh/node_modules/.package-lock.json`：缺失 / 空目录 / `package.json` `name` 不符（内容装错）/ 版本不符；`.名字-*` 临时目录残留（提示） | 2026-08-21 |
+| 插件 junction 完整性 | 运行时代码 import 了 `@deepseek-ai/*` 的插件，其 `package/node_modules/@deepseek-ai` junction 缺失（08-21 崩溃同款 `Cannot find package`）/ 指向错误目标 / 悬空；真实目录替代（可用，提示）；`.npmbak` 残留（在含 junction 目录跑过 `npm install` 的痕迹） | 2026-08-21 |
+| 自修复手册指针 | 提示最新的 `$DSH_HOME/incidents/<日期>/README.md` 位置 | — |
+
+每个问题都附可直接复制的修复命令（重建 junction / 跑 `repair-vendor.ps1` / 删 bundles 条目），
+守卫自身绝不修改任何文件。
+
+> junction 体检判定「插件是否需要 junction」的依据是**源码扫描**运行时的
+> `import`/`require '@deepseek-ai/…'`（不是 package.json 声明），且只审计当前在某个
+> profile 的 `bundles` 里激活的插件——休眠插件目录（如 dsh-workflow）不误报。
+
 ### 已知限制
 
 loader 在创建任何插件条目**之前**就去重，所以「启动即崩溃」的场景下进程内检查无法运行
@@ -80,7 +99,7 @@ dsh plugin --profile web add dsh-bundle-dedup-guard
 插件自动检查，无需交互。手动诊断（含启动已崩溃时）：
 
 ```bash
-# 检查全部 profile（DSH_HOME 缺省 ~/.dsh）
+# 检查全部 profile + 站点体检（DSH_HOME 缺省 ~/.dsh）
 node bin/check.mjs
 
 # 指定 profile
@@ -91,9 +110,13 @@ node bin/check.mjs --manifest <path-to-package.json>
 
 # 机器可读 JSON、不落盘报告
 node bin/check.mjs --profile web --json --no-write
+
+# 跳过站点级体检
+node bin/check.mjs --no-site
 ```
 
-退出码：`0` = 健康；`1` = 发现重复 / 未解析 bundle / 无 patch bundle（可做 CI 门禁）。
+退出码：`0` = 健康；`1` = 发现重复 / 未解析 bundle / 无 patch bundle / 站点体检问题
+（可做 CI 门禁）。
 
 ## 修复重复
 
@@ -114,6 +137,7 @@ npm run check     # 对本机 profile 运行守卫
 ```
 
 - `lib/check.mjs` — 检查核心（纯 Node，无第三方依赖）
+- `lib/site-health.mjs` — 站点级体检（v0.2.0：冲突对 / vendor 完整性 / junction 完整性）
 - `index.mjs` — Cordis 插件入口（apply + 监听器）
 - `bin/check.mjs` — 独立 CLI（无需装载插件树）
 - `test/` — 带 fixture profile 的单元测试

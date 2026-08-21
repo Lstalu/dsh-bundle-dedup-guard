@@ -38,6 +38,26 @@ The loader's failure path is: `cordis-plugin-include`'s `applyEntryPatches` **fl
 
 Reports are written to `$DSH_HOME/dsh-bundle-dedup-guard/reports/<profile>-<timestamp>.json` and `<profile>.latest.json`.
 
+### Site-level health checks (v0.2.0)
+
+Beyond the bundle-list checks, every run also audits the whole plugin environment,
+turning the 2026-08-21 incident's red lines into automatic checks (`lib/site-health.mjs`,
+zero-dependency, read-only):
+
+| Check | Detects | Incident |
+| --- | --- | --- |
+| Known conflict pairs | `bundles` lists `@linxin666/dsh-web-ui-all` **and** `dsh-better-sidebar` together — both entries execute the same `lib/index.js` and register the same `/sidebar/api` route (`duplicate prefix route` crash at apply time) | 2026-08-21 |
+| Vendor tree integrity | every `@deepseek-ai/*` package vs `resources/vendor/dsh/node_modules/.package-lock.json`: missing / empty dir / `package.json` `name` mismatch (wrong content installed) / version mismatch; `.name-*` temp-dir leftovers (informational) | 2026-08-21 |
+| Plugin junction integrity | plugins whose runtime code imports `@deepseek-ai/*` but whose `package/node_modules/@deepseek-ai` junction is missing (the exact `Cannot find package` boot crash), points at the wrong target, or dangles; real-dir copies (works, informational) and `.npmbak` leftovers (an `npm install` ran inside a junction dir) | 2026-08-21 |
+| Incident manual pointer | surfaces the latest `$DSH_HOME/incidents/<date>/README.md` self-repair manual | — |
+
+Every problem is reported with a copy-paste fix command (recreate the junction / run
+`repair-vendor.ps1` / remove the `bundles` entry). The guard never modifies anything itself.
+
+> The junction check decides "does this plugin need a junction" by **source-scanning** runtime
+> `import`/`require` of `@deepseek-ai/*` (not by `package.json` declarations), and only audits
+> plugins actually listed in some profile's `bundles` — dormant plugin dirs are skipped.
+
 ### Known limitation
 
 The loader deduplicates **before** creating any plugin entry, so when duplicates already exist at boot, an in-process check cannot run — the tree never mounts. For that case use the standalone CLI below: it is pure disk reads and works even when boot is broken.
@@ -64,7 +84,7 @@ dsh plugin --profile web add dsh-bundle-dedup-guard
 The plugin checks automatically — no interaction needed. For manual diagnosis (including when boot already crashed):
 
 ```bash
-# check all profiles (DSH_HOME defaults to ~/.dsh)
+# check all profiles + site-level health (DSH_HOME defaults to ~/.dsh)
 node bin/check.mjs
 
 # a specific profile
@@ -75,9 +95,13 @@ node bin/check.mjs --manifest <path-to-package.json>
 
 # machine-readable JSON, skip report files
 node bin/check.mjs --profile web --json --no-write
+
+# skip the site-level health audit
+node bin/check.mjs --no-site
 ```
 
-Exit codes: `0` = healthy, `1` = duplicates / unresolved bundles / bundle-less packages found (useful as a CI gate).
+Exit codes: `0` = healthy, `1` = duplicates / unresolved bundles / bundle-less packages /
+site-level problems found (useful as a CI gate).
 
 ## Fixing duplicates
 
@@ -97,6 +121,7 @@ npm run check     # run the guard against your local profiles
 ```
 
 - `lib/check.mjs` — the check core (pure Node, no third-party deps)
+- `lib/site-health.mjs` — site-level health checks (v0.2.0: conflict pairs, vendor tree, junctions)
 - `index.mjs` — the Cordis plugin entry (`apply` + listeners)
 - `bin/check.mjs` — standalone CLI (works without a booted tree)
 - `test/` — unit tests with fixture profiles

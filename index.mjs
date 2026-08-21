@@ -8,6 +8,10 @@
 //      `dsh plugin add`、手动编辑清单的瞬间立刻提示——即使下次重启才会真正
 //      应用，也能在崩溃前拿到诊断。
 //
+// 体检内容：profile 清单的重复 loader 条目 id（2026-08-18 事故）+ 站点级体检
+// （2026-08-21 事故防线：已知冲突对 / vendor 依赖树完整性 / 插件 @deepseek-ai
+// junction 完整性，见 lib/site-health.mjs）。
+//
 // 注意：loader 在创建任何插件条目之前就做 id 去重（EntryGroup.update 开头的
 // `duplicate loader entry id` 检查），所以“启动即崩溃”的场景下本插件进程内无法
 // 运行——此时请用 `node <本包>/bin/check.mjs` 手动诊断（不依赖 loader，纯读盘）。

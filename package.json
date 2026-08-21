@@ -1,7 +1,7 @@
 {
   "name": "dsh-bundle-dedup-guard",
-  "description": "DSH plugin guard: checks profile bundle lists for duplicate loader entries on every plugin load, preventing the 'duplicate loader entry id' boot crash caused by listing an aggregate bundle and its sub-plugins together — and the `dsh plugin` reconcile recurrence.",
-  "version": "0.1.0",
+  "description": "DSH plugin guard: on every plugin load checks profile bundle lists for duplicate loader entries (aggregate bundle + sub-plugins listed together → 'duplicate loader entry id' boot crash) and runs site-level health checks — known conflict pairs, vendor @deepseek-ai tree integrity vs lockfile, plugin @deepseek-ai junction integrity — guarding the 2026-08-18 and 2026-08-21 incidents. Read-only diagnostics.",
+  "version": "0.2.0",
   "type": "module",
   "main": "index.mjs",
   "exports": {
@@ -46,7 +46,10 @@
     "duplicate",
     "guard",
     "diagnose",
-    "profile"
+    "profile",
+    "site-health",
+    "vendor",
+    "junction"
   ],
   "author": "",
   "license": "MIT",
