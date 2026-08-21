@@ -1,5 +1,7 @@
 # dsh-bundle-dedup-guard
 
+[**English**](README.md) | [**简体中文**](README.zh-CN.md)
+
 [![CI](https://github.com/Lstalu/dsh-bundle-dedup-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/Lstalu/dsh-bundle-dedup-guard/actions/workflows/ci.yml)
 [![npm version](https://img.shields.io/npm/v/dsh-bundle-dedup-guard)](https://www.npmjs.com/package/dsh-bundle-dedup-guard)
 [![node](https://img.shields.io/badge/node-%3E%3D22.13-green)]()
