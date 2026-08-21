@@ -5,7 +5,7 @@
 [![node](https://img.shields.io/badge/node-%3E%3D22.13-green)]()
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**A DeepSeek Harness plugin that catches duplicate loader entry ids in profile bundle lists — on every plugin load.**
+**A DeepSeek Harness plugin that catches duplicate loader entry ids in profile bundle lists — and audits the whole plugin environment (vendor tree, plugin junctions, known conflict pairs) — on every plugin load.**
 
 If a profile's `dsh.profile.bundles` lists an **aggregate bundle** (a bundle whose patch inserts all of its sub-plugins, e.g. `@linxin666/dsh-web-ui-all`) **and its sub-plugins individually**, the loader receives the same loader-entry `id` twice. `EntryGroup.update` throws `duplicate loader entry id: <id>` before any plugin starts, and the whole profile fails to boot. This plugin exists so that never happens silently again.
 
@@ -15,7 +15,9 @@ If a profile's `dsh.profile.bundles` lists an **aggregate bundle** (a bundle who
 
 **Incident, 2026-08-18:** a web profile listed `@linxin666/dsh-web-ui-all` (which aggregates 13 sub-plugins into one patch) *and* all 13 sub-plugins separately. Every sub-plugin id was inserted twice; the first collision reported was `duplicate loader entry id: ui-dsh-aionui-panel`. Fixing only the `bundles` list was not enough — the `dsh plugin` command's `reconcilePlugins` re-appends **every `dependencies` entry that declares `dsh.bundle`** to the bundle list after each pnpm operation, so the sub-plugins came back an hour later and crashed the next boot.
 
-Full incident record: [docs/KNOWN-ISSUE-bundle-duplicate.md](docs/KNOWN-ISSUE-bundle-duplicate.md).
+**Incident, 2026-08-21:** a bulk plugin update wiped plugin `node_modules` (8 plugins failed to boot with `Cannot find package`); a repair `npm install` followed an `@deepseek-ai` junction into the vendor tree and corrupted it; and once dependencies were restored, `dsh-better-sidebar` ended up mounted twice (`/sidebar/api` duplicate-route crash). v0.2.0 turns these red lines into automatic site-level checks — see [Site-level health checks](#site-level-health-checks-v020) below.
+
+Full incident records: [docs/KNOWN-ISSUE-bundle-duplicate.md](docs/KNOWN-ISSUE-bundle-duplicate.md) (2026-08-18) and the 2026-08-21 self-repair manual surfaced by the site audit.
 
 ## How it works
 

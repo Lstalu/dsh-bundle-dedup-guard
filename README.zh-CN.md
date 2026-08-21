@@ -5,7 +5,7 @@
 [![node](https://img.shields.io/badge/node-%3E%3D22.13-green)]()
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**DeepSeek Harness 插件守卫：每次装载插件时检查 profile 的 bundles 列表是否存在重复 loader 条目。**
+**DeepSeek Harness 插件守卫：每次装载插件时检查 profile 的 bundles 列表是否存在重复 loader 条目，并对整机插件环境做站点级体检（vendor 依赖树、插件 `@deepseek-ai` junction、已知冲突对）。**
 
 当 profile 的 `dsh.profile.bundles` 同时列出**聚合包**（其 patch 一次性插入全部子插件条目，
 如 `@linxin666/dsh-web-ui-all`）**和它的子插件**时，loader 会对同一 loader 条目 `id`
@@ -22,7 +22,14 @@
 `dsh plugin` 的 `reconcilePlugins` 会在每次 pnpm 操作后把 **dependencies 里所有声明了
 `dsh.bundle` 的包按依赖顺序追加回 bundles**，一小时后子插件被重新写回，下次启动又崩。
 
-完整事故记录：[docs/KNOWN-ISSUE-bundle-duplicate.md](docs/KNOWN-ISSUE-bundle-duplicate.md)。
+**2026-08-21 事故**：插件批量更新清空了各插件的 `node_modules`（8 个插件以
+`Cannot find package` 崩溃）；修复时 `npm install` 顺着 `@deepseek-ai` junction 跑进
+vendor 树把它搅坏；依赖修好后 `dsh-better-sidebar` 又被双入口挂载（`/sidebar/api`
+重复路由崩溃）。v0.2.0 把这些红线变成自动的站点级体检，见下文
+[站点级体检](#站点级体检v020-新增)。
+
+完整事故记录：[docs/KNOWN-ISSUE-bundle-duplicate.md](docs/KNOWN-ISSUE-bundle-duplicate.md)
+（2026-08-18），以及 2026-08-21 的自修复手册（由站点体检自动提示位置）。
 
 ## 工作原理
 
